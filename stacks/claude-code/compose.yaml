@@ -60,6 +60,10 @@ services:
       traefik.http.routers.t3.entrypoints: websecure
       traefik.http.routers.t3.service: t3
       traefik.http.services.t3.loadbalancer.server.port: 3773
+      # Traefik sends X-Forwarded-Proto "wss" on WebSocket upgrades, T3 only
+      # accepts "https"; otherwise its DPoP check fails (401 on /ws, iOS app)
+      traefik.http.routers.t3.middlewares: t3-proto
+      traefik.http.middlewares.t3-proto.headers.customrequestheaders.X-Forwarded-Proto: https
 
       # Paseo speaks plain HTTP + WebSocket; Traefik adds TLS
       traefik.http.routers.paseo.tls: true

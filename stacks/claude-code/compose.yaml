@@ -9,6 +9,8 @@ services:
       - PUID
       - PGID
       - CODE_SERVER_PASSWORD
+      # Telemetry opt-out for T3 and Claude Code (there it also stops its feature-flag fetching)
+      - DO_NOT_TRACK=1
       # T3 Code server, paired directly (no T3 Connect account) through the
       # route below: docker compose exec claude-code t3-pair
       - T3_PUBLIC_URL=https://${T3_URL}

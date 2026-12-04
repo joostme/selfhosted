@@ -57,6 +57,12 @@
         "changelogUrl": "https://github.com/immich-app/immich/releases"
       },
       {
+        "description": "Monica v6 has no versioned image yet and main is rebuilt on every commit, so bump its digest once a week",
+        "matchPackageNames": ["ghcr.io/monicahq/monica"],
+        "schedule": ["* 0-5 * * 1"],
+        "sourceUrl": "https://github.com/monicahq/monica"
+      },
+      {
         "description": "Split off hotio's release- prefix so versions match Prowlarr's upstream v<version> release tags",
         "matchPackageNames": ["ghcr.io/hotio/prowlarr"],
         "versionCompatibility": "^(?<compatibility>release)-(?<version>.+)$",

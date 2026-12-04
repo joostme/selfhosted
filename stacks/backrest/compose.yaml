@@ -15,7 +15,7 @@ services:
       - '-allowfrom=backrest'
       - '-allowGET=/v1\..{1,2}/(info|containers/.*|exec/.*)|/_ping'
       - '-allowHEAD=/_ping'
-      - '-allowPOST=/v1\..{1,2}/(exec/.*|containers/(paperless|postgres_immich|nordmake-hub|haushalt|pocketid|karakeep|tandoor)/(exec|start|stop|pause|unpause))'
+      - '-allowPOST=/v1\..{1,2}/(exec/.*|containers/(paperless|postgres_immich|nordmake-hub|haushalt|pocketid|karakeep|tandoor|monica|monica-cron)/(exec|start|stop|pause|unpause))'
       - '-allowbindmountfrom=/var/log,/tmp'
       - '-watchdoginterval=3600'
       - '-stoponwatchdog'
@@ -42,6 +42,7 @@ services:
       - ${APPDATA_PATH}/nordmake-hub/data:/userdata/appdata/nordmake-hub/data:ro
       - ${APPDATA_PATH}/haushalt/data:/userdata/appdata/haushalt/data:ro
       - ${APPDATA_PATH}/pocketid/data:/userdata/appdata/pocketid/data:ro
+      - ${APPDATA_PATH}/monica/storage:/userdata/appdata/monica/storage:ro
 
       - ${MNT_PATH}/photos:/userdata/photos:ro
       - ${MNT_PATH}/paperless:/userdata/paperless:ro

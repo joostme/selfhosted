@@ -1,0 +1,72 @@
+# Monica v6 has no versioned image yet (only v6.0.0-preview.1 as a git tag); the ghcr
+# image is built from main, so it is pinned by digest and Renovate bumps the digest
+x-monica: &monica
+  image: ghcr.io/monicahq/monica:main-apache@sha256:50f0da255883437eea33328d28c4ab81685a9b15add275c79450ac27fafdbad0
+  restart: unless-stopped
+  init: true
+  environment:
+    - TZ
+    - APP_URL=https://${SERVICE_URL}
+    - APP_KEY
+    - APP_TRUSTED_PROXIES=*
+    - DB_CONNECTION=sqlite
+    - DB_DATABASE=/var/www/html/storage/database.sqlite
+    - MAIL_MAILER=log
+    - MONICA_SELF_HOSTED=true
+    - MONICA_SEARCH_ENGINE_INDEXING=false
+    # magic links go out by mail, and no mailer is configured
+    - MONICA_MAGIC_LINK_ENABLED=false
+    # SSO only creates an account while registration is open; set to false after the first login
+    - MONICA_REGISTRATION_ENABLED=true
+    - OIDC_NAME=SSO
+    - OIDC_BASE_URL=https://id.${DOMAIN}
+    - OIDC_CLIENT_ID=monica
+    - OIDC_CLIENT_SECRET
+  volumes:
+    # the image runs as uid 1000 and cannot be told otherwise, so create this
+    # directory on the host once and chown it to 1000:1000 before the first start
+    - ${APPDATA_PATH}/monica/storage:/var/www/html/storage
+
+services:
+  monica:
+    <<: *monica
+    container_name: monica
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit((int) ! @file_get_contents('http://127.0.0.1/up'));"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 300s
+    networks:
+      - proxy
+    labels:
+      traefik.enable: true
+      traefik.http.routers.monica.tls: true
+      traefik.http.routers.monica.tls.certresolver: letsencrypt
+      traefik.http.routers.monica.rule: Host(`${SERVICE_URL}`)
+      traefik.http.routers.monica.entrypoints: websecure
+
+      glance.id: monica
+      glance.name: Monica
+      glance.icon: sh:monica
+      glance.url: https://${SERVICE_URL}
+      net.unraid.docker.icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/monica.png
+      net.unraid.docker.webui: https://${SERVICE_URL}
+
+  # runs the Laravel scheduler (reminders, cleanups); waits for the app, which runs the migrations
+  monica-cron:
+    <<: *monica
+    container_name: monica-cron
+    command: ["cron.sh"]
+    depends_on:
+      monica:
+        condition: service_healthy
+    labels:
+      glance.parent: monica
+      glance.name: Cron
+      glance.icon: sh:monica
+      net.unraid.docker.icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/monica.png
+
+networks:
+  proxy:
+    external: true

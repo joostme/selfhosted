@@ -1,7 +1,7 @@
 services:
   ali-coins:
     # built from the repo ali-coins, which pins the reviewed upstream commit
-    image: git.${DOMAIN}/joost/ali-coins:sha-eef40fe
+    image: git.${DOMAIN}/joost/ali-coins:sha-c9d7117
     container_name: ali-coins
     restart: unless-stopped
     pull_policy: always
@@ -25,6 +25,9 @@ services:
       - ALI_USER
       - ALI_PASSWORD
       - SESSION_SECRET
+      # Home Assistant webhook of the automation "ali-coins Wächter", gets the
+      # exit code of each run and pushes the result to the phone
+      - RESULT_WEBHOOK_URL
     volumes:
       # code copy, encrypted session and diagnostics of failed runs
       - ${APPDATA_PATH}/ali-coins:/data

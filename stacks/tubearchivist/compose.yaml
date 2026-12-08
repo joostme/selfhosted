@@ -49,7 +49,7 @@ services:
       - archivist-es
   
   archivist-redis:
-    image: redis:8.12.0
+    image: redis:8.12.1
     container_name: archivist-redis
     restart: unless-stopped
     expose:

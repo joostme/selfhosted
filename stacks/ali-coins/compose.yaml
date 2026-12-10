@@ -21,6 +21,9 @@ services:
       - HEADLESS=true
       - MANUAL_LOGIN=never
       - APP_LANGUAGE=en
+      # the image caps the Node heap at 256 MB; a run that has to recreate a
+      # hung Chromium page ran out of it on 10.12. (exit 134)
+      - NODE_OPTIONS=--max-old-space-size=512
       # AliExpress login and the key that encrypts the saved session, in the secrets file
       - ALI_USER
       - ALI_PASSWORD

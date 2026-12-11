@@ -64,6 +64,8 @@ services:
       glance.name: Nordmake Hub
       glance.url: https://${SERVICE_URL}
       net.unraid.docker.webui: https://${SERVICE_URL}
+      # bumped to force Conflux to recreate the container (its network was pruned on 2026-12-11)
+      org.feldstrasse.redeploy: "2026-12-11"
 
 networks:
   proxy:

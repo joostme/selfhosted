@@ -1,14 +1,15 @@
 services:
   pocket-id:
     container_name: pocketid
-    image: ghcr.io/pocket-id/pocket-id:v2.19.3
+    image: ghcr.io/pocket-id/pocket-id:v3.0.0
     restart: unless-stopped
+    # v3 runs as 65532 by default and no longer reads PUID/PGID
+    user: "${PUID}:${PGID}"
     environment:
-      - PUID
-      - PGID
       - APP_URL=https://${SERVICE_URL}
       - TRUST_PROXY=true
-      - MAXMIND_LICENSE_KEY=
+      # GeoLite DB and default avatars; inside data so the folder is writable for PUID
+      - CACHE_PATH=/app/data/cache
       - ENCRYPTION_KEY
     volumes:
       - ${APPDATA_PATH}/pocketid/data:/app/data

@@ -1,6 +1,6 @@
 services:
   nordmake-hub:
-    image: git.${DOMAIN}/joost/nordmake-hub:sha-4b9bb9c
+    image: git.${DOMAIN}/joost/nordmake-hub:sha-6a8aac1
     container_name: nordmake-hub
     restart: unless-stopped
     pull_policy: always

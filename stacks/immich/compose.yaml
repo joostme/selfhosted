@@ -18,10 +18,12 @@ services:
       - REDIS_PORT=6379
       # keep the paths the database already references from the imagegenius image
       - IMMICH_MEDIA_LOCATION=/photos
-      - IMMICH_MACHINE_LEARNING_URL=http://immich-machine-learning:3003
+      - IMMICH_CONFIG_MACHINE_LEARNING_URLS=http://immich-machine-learning:3003
     volumes:
       - ${MNT_PATH}/photos/immich/:/photos
       - ${MNT_PATH}/photos/libraries/:/libraries
+      # ephemeral data that can be re-downloaded (e.g. reverse geocoding), keep on SSD
+      - ${APPDATA_PATH}/immich/cache:/cache
     networks:
       - proxy
       - redis_net

@@ -1,7 +1,7 @@
 services:
   pocket-id:
     container_name: pocketid
-    image: ghcr.io/pocket-id/pocket-id:v3.2.0
+    image: ghcr.io/pocket-id/pocket-id:v3.3.0
     restart: unless-stopped
     # v3 runs as 65532 by default and no longer reads PUID/PGID
     user: "${PUID}:${PGID}"

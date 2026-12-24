@@ -45,9 +45,23 @@ radarr:
     api_key: xxx
     delete_old_custom_formats: true
     quality_profiles:
+      # [German] HD Bluray + WEB
       - trash_id: 2b90e905c99490edc7c7a5787443748b
         min_format_score: 10000
         score_set: german
+      # [German] UHD Bluray + WEB (Alternative): 4K, HD solange es kein 4K gibt
+      - trash_id: 425da1ba30711b55d2eb371437ec98d7
+        min_format_score: 10000
+        score_set: german
+    custom_format_groups:
+      skip:
+        # [Audio] Audio Formats: Ton nicht bewerten, wie im HD-Profil
+        - 9d5acd8f1da78dfbae788182f7605200
+      add:
+        # [HDR Formats] DV Boost
+        - trash_id: 1616617ab3a14397a2b2321bcbda44d1
+          assign_scores_to:
+            - trash_id: 425da1ba30711b55d2eb371437ec98d7
     # Skip media_naming, because we use a custom one for german titles
     # media_naming:
     #   folder: jellyfin-tmdb
@@ -60,9 +74,20 @@ sonarr:
     api_key: xxx
     delete_old_custom_formats: true
     quality_profiles:
+      # [German] HD Bluray + WEB
       - trash_id: dca7e5e9e99c703bcbdaaa471dd40e98
         min_format_score: 10000
         score_set: german
+      # [German] UHD Bluray + WEB (Alternative): 4K, HD solange es kein 4K gibt
+      - trash_id: 7324309a7d1e10dc0dc2cea6c70ed852
+        min_format_score: 10000
+        score_set: german
+    custom_format_groups:
+      add:
+        # [HDR Formats] DV Boost
+        - trash_id: e0b2774083df4265f25c9e5bc6c80940
+          assign_scores_to:
+            - trash_id: 7324309a7d1e10dc0dc2cea6c70ed852
     media_naming:
       episodes:
         rename: true

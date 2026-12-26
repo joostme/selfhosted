@@ -23,8 +23,8 @@ x-monica: &monica
     - OIDC_CLIENT_ID=monica
     - OIDC_CLIENT_SECRET
   volumes:
-    # the image runs as uid 1000 and cannot be told otherwise, so create this
-    # directory on the host once and chown it to 1000:1000 before the first start
+    # the image runs as www-data (uid 33) and cannot be told otherwise, so create this
+    # directory on the host once and chown it to 33:33 before the first start
     - ${APPDATA_PATH}/monica/storage:/var/www/html/storage
 
 services:

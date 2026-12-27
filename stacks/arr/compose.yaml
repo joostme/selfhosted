@@ -137,7 +137,7 @@ services:
 
   prowlarr:
     container_name: prowlarr.internal
-    image: ghcr.io/hotio/prowlarr:release-3.1.0.5799
+    image: ghcr.io/hotio/prowlarr:release-3.2.1.5871
     volumes:
       - ${APPDATA_PATH}/prowlarr:/config
     networks:

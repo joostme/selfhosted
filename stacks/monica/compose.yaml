@@ -1,7 +1,7 @@
 # Monica v6 has no versioned image yet (only v6.0.0-preview.1 as a git tag); the ghcr
 # image is built from main, so it is pinned by digest and Renovate bumps the digest
 x-monica: &monica
-  image: ghcr.io/monicahq/monica:main-apache@sha256:bdefef8cb9673504ce58647c3f36314c32572ef625cc5d64d6cef0701c9a5c03
+  image: ghcr.io/monicahq/monica:main-apache@sha256:e00d95f1a8c18186bf3082294699c1c4e57efa959e13f4276d50c868b794facb
   restart: unless-stopped
   init: true
   environment:

@@ -57,6 +57,13 @@
         "changelogUrl": "https://github.com/immich-app/immich/releases"
       },
       {
+        "description": "Haben's app, database and backup images must always run the same version",
+        "matchPackageNames": ["tristanteu/haben", "tristanteu/haben-db", "tristanteu/haben-backup"],
+        "groupName": "haben",
+        "sourceUrl": "https://github.com/Speicherstadt/haben",
+        "changelogUrl": "https://github.com/Speicherstadt/haben/releases"
+      },
+      {
         "description": "Monica v6 has no versioned image yet and main is rebuilt on every commit, so bump its digest once a week",
         "matchPackageNames": ["ghcr.io/monicahq/monica"],
         "schedule": ["* 0-5 * * 1"],

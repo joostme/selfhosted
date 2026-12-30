@@ -1,0 +1,147 @@
+# Haben (https://haben.app), bookkeeping. This is a TEST instance next to Lexware Office: bookings
+# and issued invoices cannot be deleted, so going live starts over with an empty database
+# (https://haben.app/einrichtung-echtbetrieb.html).
+#
+# All three images belong together, always give them the same version. Updates migrate the
+# database on start and cannot be undone without a backup.
+services:
+  # the app runs as uid 1000 and cannot be told otherwise; Docker creates missing bind
+  # mounts as root, so this one-off container hands them over before the app starts
+  haben-init:
+    image: tristanteu/haben:0.20.0
+    container_name: haben-init
+    restart: "no"
+    user: "0:0"
+    network_mode: none
+    entrypoint: ["chown", "1000:1000", "/data/belege", "/data/eric", "/data/eric-log"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ${APPDATA_PATH}/haben/belege:/data/belege
+      - ${APPDATA_PATH}/haben/eric:/data/eric
+      - ${APPDATA_PATH}/haben/eric-log:/data/eric-log
+    labels:
+      glance.hide: true
+
+  haben:
+    image: tristanteu/haben:0.20.0
+    container_name: haben
+    restart: unless-stopped
+    depends_on:
+      haben-init:
+        condition: service_completed_successfully
+      haben-db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - TZ
+      # passkeys are bound to this address
+      - BETTER_AUTH_URL=https://${SERVICE_URL}
+      # Haben suggests a second database role with fewer rights; left out for the test
+      - DATABASE_URL=postgres://haben:${DB_PASSWORD}@haben-db:5432/haben
+      - BETTER_AUTH_SECRET=${AUTH_SECRET}
+      # encrypts stored credentials (Etsy, eBay, bank, ELSTER)
+      - HABEN_ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      # login only through PocketID (client "haben", callback
+      # https://${SERVICE_URL}/api/auth/callback/oidc); there is no local login next to it.
+      # A user must be in exactly one of the two groups, both names are required
+      - OIDC_ONLY=true
+      - OIDC_ISSUER=https://id.${DOMAIN}
+      - OIDC_CLIENT_ID=haben
+      - OIDC_CLIENT_SECRET
+      - OIDC_DISPLAY_NAME=SSO
+      - OIDC_SCOPES=openid profile email groups
+      - OIDC_GROUP_INHABER=admin
+      - OIDC_GROUP_STEUERBERATUNG=haben-steuerberatung
+    volumes:
+      # receipts and invoices
+      - ${APPDATA_PATH}/haben/belege:/var/lib/haben/belege
+      # ELSTER library, downloaded from the settings page if wanted
+      - ${APPDATA_PATH}/haben/eric:/var/lib/haben/eric
+      - ${APPDATA_PATH}/haben/eric-log:/var/lib/haben/eric-log
+    networks:
+      # database and outbound internet access (Etsy, eBay, Lexware, bank)
+      - default
+      - proxy
+    labels:
+      traefik.enable: true
+      traefik.docker.network: proxy
+      traefik.http.routers.haben.tls: true
+      traefik.http.routers.haben.tls.certresolver: letsencrypt
+      traefik.http.routers.haben.rule: Host(`${SERVICE_URL}`)
+      traefik.http.routers.haben.entrypoints: websecure
+      traefik.http.routers.haben.service: haben
+      traefik.http.services.haben.loadbalancer.server.port: 3000
+      traefik.http.routers.haben.middlewares: haben-headers
+      traefik.http.middlewares.haben-headers.headers.stsSeconds: 31536000
+      traefik.http.middlewares.haben-headers.headers.contentTypeNosniff: true
+      traefik.http.middlewares.haben-headers.headers.referrerPolicy: same-origin
+      # not DENY, the PDF previews are embedded
+      traefik.http.middlewares.haben-headers.headers.customFrameOptionsValue: SAMEORIGIN
+
+      glance.id: haben
+      glance.name: Haben
+      glance.url: https://${SERVICE_URL}
+      net.unraid.docker.icon: https://raw.githubusercontent.com/Speicherstadt/haben/main/apps/web/public/icon-512.png
+      net.unraid.docker.webui: https://${SERVICE_URL}
+
+  haben-db:
+    image: tristanteu/haben-db:0.20.0
+    container_name: haben-db
+    restart: unless-stopped
+    environment:
+      - TZ
+      - POSTGRES_USER=haben
+      - POSTGRES_DB=haben
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - ${APPDATA_PATH}/haben/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "haben"]
+      interval: 5s
+      retries: 20
+      # a new PostgreSQL major version is upgraded before the start
+      start_period: 10m
+    labels:
+      glance.parent: haben
+      glance.name: Haben Postgres
+      glance.icon: sh:postgresql
+      net.unraid.docker.icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/postgresql.png
+
+  # daily dump and receipts at 03:15 with a weekly restore test, only on this server for now;
+  # by hand, for example before an update: docker exec haben-backup backup.sh
+  haben-backup:
+    image: tristanteu/haben-backup:0.20.0
+    container_name: haben-backup
+    restart: unless-stopped
+    depends_on:
+      haben-db:
+        condition: service_healthy
+    environment:
+      - TZ
+      - PGHOST=haben-db
+      - PGPASSWORD=${DB_PASSWORD}
+      - RESTIC_REPOSITORY=/backups
+      - RESTIC_PASSWORD
+      # yearly archives need a volume shared with the app; not needed for the test
+      - BACKUP_EXPORT=false
+    volumes:
+      - ${APPDATA_PATH}/haben/belege:/belege:ro
+      - ${APPDATA_PATH}/haben/backups:/backups
+    healthcheck:
+      test: ["CMD", "backup-gesund"]
+      interval: 5m
+    labels:
+      glance.parent: haben
+      glance.name: Haben Backup
+      net.unraid.docker.icon: https://raw.githubusercontent.com/Speicherstadt/haben/main/apps/web/public/icon-512.png
+
+networks:
+  proxy:
+    external: true

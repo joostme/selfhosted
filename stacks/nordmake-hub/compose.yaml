@@ -1,6 +1,6 @@
 services:
   nordmake-hub:
-    image: git.${DOMAIN}/joost/nordmake-hub:sha-c6332d9
+    image: git.${DOMAIN}/joost/nordmake-hub:sha-4d73aa1
     container_name: nordmake-hub
     restart: unless-stopped
     pull_policy: always
@@ -12,6 +12,8 @@ services:
       EXTENSION_API_KEY: ${EXTENSION_API_KEY}
       # the extension's update_url points here
       PUBLIC_URL: https://${SERVICE_URL}
+      # the userscript creates invoice drafts there, straight from the browser
+      HABEN_URL: https://haben.${DOMAIN}
       # addons.mozilla.org API key for signing the extension, kept in the secrets file
       MOZILLA_API_USER: ${MOZILLA_API_USER}
       MOZILLA_API_TOKEN: ${MOZILLA_API_TOKEN}
